@@ -64,7 +64,7 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import { listRooms, createRoom, updateRoom, deleteRoom } from '../api/room.js'
 import { listRoomTypes } from '../api/roomType.js'
 import { listCleaningTasks } from '../api/cleaning.js'
@@ -100,9 +100,13 @@ function cleaningStatusType(s) {
   return map[s] || 'info'
 }
 function getCleaningTask(roomId) {
-  return cleaningTasks.value.find(t =>
-    t.room_id === roomId && ['pending', 'cleaning', 'completed'].includes(t.status)
+  const activeTasks = cleaningTasks.value.filter(t =>
+    t.room_id === roomId && ['pending', 'cleaning', 'completed', 'inspected'].includes(t.status)
   )
+  if (!activeTasks.length) return null
+  const priority = { pending: 0, cleaning: 1, completed: 2, inspected: 3 }
+  activeTasks.sort((a, b) => priority[a.status] - priority[b.status])
+  return activeTasks[0]
 }
 
 async function load() {

@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.core.database import get_db
-from app.models.models import Room, RoomType
+from app.models.models import Room, RoomType, CleaningTask
 from app.schemas.schemas import RoomOut, RoomCreate
 from app.routers.auth import get_current_user, require_role
 
@@ -33,6 +33,13 @@ def update_room(rid: int, data: RoomCreate, db: Session = Depends(get_db), _=req
 def update_room_status(rid: int, status: str, db: Session = Depends(get_db), _=require_role("admin", "manager", "receptionist")):
     r = db.query(Room).filter(Room.id == rid).first()
     if not r: raise HTTPException(status_code=404, detail="房间不存在")
+    if status == "available":
+        pending_task = db.query(CleaningTask).filter(
+            CleaningTask.room_id == rid,
+            CleaningTask.status.in_(['pending', 'cleaning', 'completed'])
+        ).first()
+        if pending_task:
+            raise HTTPException(status_code=400, detail="该房间存在未完成的清洁任务，请先完成查房")
     r.status = status
     db.commit()
     return {"message": "状态已更新"}

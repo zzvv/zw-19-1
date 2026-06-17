@@ -177,6 +177,14 @@ def delete_cleaning_task(
     task = db.query(CleaningTask).filter(CleaningTask.id == tid).first()
     if not task:
         raise HTTPException(status_code=404, detail="任务不存在")
+    if task.status in ['pending', 'cleaning', 'completed']:
+        other_active = db.query(CleaningTask).filter(
+            CleaningTask.room_id == task.room_id,
+            CleaningTask.id != tid,
+            CleaningTask.status.in_(['pending', 'cleaning', 'completed'])
+        ).first()
+        if not other_active and task.room and task.room.status == 'cleaning':
+            task.room.status = 'available'
     db.delete(task)
     db.commit()
     return {"message": "任务已删除"}
