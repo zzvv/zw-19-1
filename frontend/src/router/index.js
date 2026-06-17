@@ -11,6 +11,7 @@ const routes = [
       { path: 'dashboard', component: () => import('../views/Dashboard.vue') },
       { path: 'room-types', component: () => import('../views/RoomTypes.vue') },
       { path: 'rooms', component: () => import('../views/Rooms.vue') },
+      { path: 'cleaning', component: () => import('../views/Cleaning.vue') },
       { path: 'guests', component: () => import('../views/Guests.vue') },
       { path: 'reservations', component: () => import('../views/Reservations.vue') },
       { path: 'check-ins', component: () => import('../views/CheckIns.vue') },

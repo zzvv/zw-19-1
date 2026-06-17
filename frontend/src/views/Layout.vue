@@ -9,6 +9,7 @@
         <el-menu-item index="/dashboard"><el-icon><Odometer /></el-icon><span>数据看板</span></el-menu-item>
         <el-menu-item index="/room-types"><el-icon><OfficeBuilding /></el-icon><span>房型管理</span></el-menu-item>
         <el-menu-item index="/rooms"><el-icon><House /></el-icon><span>房间管理</span></el-menu-item>
+        <el-menu-item index="/cleaning"><el-icon><Brush /></el-icon><span>保洁看板</span></el-menu-item>
         <el-menu-item index="/guests"><el-icon><User /></el-icon><span>客户管理</span></el-menu-item>
         <el-menu-item index="/reservations"><el-icon><Calendar /></el-icon><span>预订管理</span></el-menu-item>
         <el-menu-item index="/check-ins"><el-icon><Key /></el-icon><span>入住管理</span></el-menu-item>
@@ -44,6 +45,7 @@ const pageTitle = computed(() => {
     '/dashboard': '数据看板',
     '/room-types': '房型管理',
     '/rooms': '房间管理',
+    '/cleaning': '保洁看板',
     '/guests': '客户管理',
     '/reservations': '预订管理',
     '/check-ins': '入住管理',

@@ -193,3 +193,39 @@ class DashboardOut(BaseModel):
     room_status: List[RoomStatusItem]
     recent_reservations: List[ReservationOut]
     today_payments: List[PaymentOut]
+
+class CleanerOut(BaseModel):
+    id: int
+    real_name: Optional[str] = None
+    username: str
+    phone: Optional[str] = None
+    class Config:
+        from_attributes = True
+
+class CleaningTaskOut(BaseModel):
+    id: int
+    room_id: int
+    cleaner_id: Optional[int] = None
+    inspector_id: Optional[int] = None
+    status: str
+    start_time: Optional[datetime] = None
+    end_time: Optional[datetime] = None
+    inspect_time: Optional[datetime] = None
+    remark: Optional[str] = None
+    created_at: datetime
+    room: Optional[RoomOut] = None
+    cleaner: Optional[CleanerOut] = None
+    inspector: Optional[CleanerOut] = None
+    class Config:
+        from_attributes = True
+
+class CleaningTaskCreate(BaseModel):
+    room_id: int
+    cleaner_id: Optional[int] = None
+    remark: Optional[str] = None
+
+class CleaningTaskAssign(BaseModel):
+    cleaner_id: int
+
+class CleaningTaskUpdate(BaseModel):
+    remark: Optional[str] = None

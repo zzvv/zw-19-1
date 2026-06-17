@@ -99,11 +99,29 @@ CREATE TABLE IF NOT EXISTS payments (
     FOREIGN KEY (check_in_id) REFERENCES check_ins(id)
 );
 
+CREATE TABLE IF NOT EXISTS cleaning_tasks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    room_id INT NOT NULL,
+    cleaner_id INT,
+    inspector_id INT,
+    status VARCHAR(20) DEFAULT 'pending',
+    start_time DATETIME,
+    end_time DATETIME,
+    inspect_time DATETIME,
+    remark VARCHAR(255),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (room_id) REFERENCES rooms(id),
+    FOREIGN KEY (cleaner_id) REFERENCES users(id),
+    FOREIGN KEY (inspector_id) REFERENCES users(id)
+);
+
 -- Seed data
 INSERT INTO users (username, password_hash, real_name, phone, role) VALUES
 ('admin', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewKyNiAYMyzJ/I1K', '管理员', '13800138000', 'admin'),
 ('receptionist1', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewKyNiAYMyzJ/I1K', '前台小张', '13800138001', 'receptionist'),
-('manager1', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewKyNiAYMyzJ/I1K', '经理李总', '13800138002', 'manager');
+('manager1', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewKyNiAYMyzJ/I1K', '经理李总', '13800138002', 'manager'),
+('cleaner1', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewKyNiAYMyzJ/I1K', '保洁王阿姨', '13800138003', 'housekeeper'),
+('cleaner2', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewKyNiAYMyzJ/I1K', '保洁刘阿姨', '13800138004', 'housekeeper');
 
 INSERT INTO room_types (name, base_price, area, bed_type, capacity, amenities, description) VALUES
 ('标准大床房', 299.00, 25, '1.8m大床', 2, 'WiFi/空调/电视/独立卫浴', '舒适标准大床房'),
@@ -148,3 +166,8 @@ INSERT INTO payments (check_in_id, amount, payment_method, pay_time, remark) VAL
 (1, 598.00, 'wechat', '2026-06-08 14:35:00', '房费'),
 (1, 500.00, 'cash', '2026-06-08 14:35:00', '押金'),
 (2, 1198.00, 'alipay', '2026-06-07 15:05:00', '房费');
+
+INSERT INTO cleaning_tasks (room_id, cleaner_id, inspector_id, status, start_time, end_time, inspect_time, remark, created_at) VALUES
+(5, 4, NULL, 'cleaning', '2026-06-09 09:00:00', NULL, NULL, NULL, '2026-06-09 08:30:00'),
+(8, NULL, NULL, 'pending', NULL, NULL, NULL, NULL, '2026-06-09 10:00:00'),
+(1, 5, 2, 'inspected', '2026-06-09 08:00:00', '2026-06-09 08:45:00', '2026-06-09 09:00:00', '清洁合格', '2026-06-09 07:30:00');

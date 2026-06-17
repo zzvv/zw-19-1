@@ -11,6 +11,7 @@
         <template #default="{ row }">
           <el-tag v-if="row.role === 'admin'" type="danger" size="small">管理员</el-tag>
           <el-tag v-else-if="row.role === 'manager'" type="warning" size="small">经理</el-tag>
+          <el-tag v-else-if="row.role === 'housekeeper'" type="success" size="small">保洁员</el-tag>
           <el-tag v-else type="info" size="small">前台</el-tag>
         </template>
       </el-table-column>
@@ -37,6 +38,7 @@
             <el-option label="管理员" value="admin" />
             <el-option label="经理" value="manager" />
             <el-option label="前台" value="receptionist" />
+            <el-option label="保洁员" value="housekeeper" />
           </el-select>
         </el-form-item>
       </el-form>

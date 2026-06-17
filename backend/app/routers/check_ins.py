@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List, Optional
 from datetime import datetime, date
 from app.core.database import get_db
-from app.models.models import CheckIn, Reservation, Room, Guest
+from app.models.models import CheckIn, Reservation, Room, Guest, CleaningTask
 from app.schemas.schemas import CheckInOut, CheckInCreate, CheckOutData
 from app.routers.auth import get_current_user, require_role
 
@@ -20,9 +20,14 @@ def create_check_in(data: CheckInCreate, db: Session = Depends(get_db), _=requir
     room = db.query(Room).filter(Room.id == data.room_id).first()
     if not room: raise HTTPException(status_code=400, detail="房间不存在")
     if room.status != "available": raise HTTPException(status_code=400, detail="房间不可用")
+    pending_task = db.query(CleaningTask).filter(
+        CleaningTask.room_id == data.room_id,
+        CleaningTask.status.in_(['pending', 'cleaning', 'completed'])
+    ).first()
+    if pending_task:
+        raise HTTPException(status_code=400, detail="该房间存在未完成的清洁任务，请完成查房后再办理入住")
     ci = CheckIn(**data.dict())
     room.status = "occupied"
-    # Update reservation if linked
     if data.reservation_id:
         res = db.query(Reservation).filter(Reservation.id == data.reservation_id).first()
         if res: res.status = "checked_in"
@@ -37,4 +42,11 @@ def checkout(cid: int, db: Session = Depends(get_db), _=require_role("admin", "m
     ci.check_out_time = datetime.now()
     if ci.room:
         ci.room.status = "cleaning"
+        existing_task = db.query(CleaningTask).filter(
+            CleaningTask.room_id == ci.room.id,
+            CleaningTask.status.in_(['pending', 'cleaning', 'completed'])
+        ).first()
+        if not existing_task:
+            task = CleaningTask(room_id=ci.room.id, status='pending')
+            db.add(task)
     db.commit(); return {"message": "退房成功"}

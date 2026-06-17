@@ -99,3 +99,19 @@ class Payment(Base):
     payment_method = Column(String(20), default='cash')
     pay_time = Column(DateTime, default=datetime.now)
     remark = Column(String(255))
+
+class CleaningTask(Base):
+    __tablename__ = 'cleaning_tasks'
+    id = Column(Integer, primary_key=True, index=True)
+    room_id = Column(Integer, ForeignKey('rooms.id'), nullable=False)
+    cleaner_id = Column(Integer, ForeignKey('users.id'))
+    inspector_id = Column(Integer, ForeignKey('users.id'))
+    status = Column(String(20), default='pending')
+    start_time = Column(DateTime)
+    end_time = Column(DateTime)
+    inspect_time = Column(DateTime)
+    remark = Column(String(255))
+    created_at = Column(DateTime, default=datetime.now)
+    room = relationship('Room')
+    cleaner = relationship('User', foreign_keys=[cleaner_id])
+    inspector = relationship('User', foreign_keys=[inspector_id])
