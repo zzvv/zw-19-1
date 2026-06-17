@@ -11,10 +11,16 @@
       <el-select v-model="filterStatus" placeholder="状态筛选" clearable style="width: 140px; margin-left: 12px;">
         <el-option label="待打扫" value="pending" />
         <el-option label="打扫中" value="cleaning" />
-        <el-option label="待查房" value="completed" />
+        <el-option label="已完成" value="completed" />
         <el-option label="已查房" value="inspected" />
       </el-select>
-      <el-select v-model="filterCleaner" placeholder="保洁员筛选" clearable style="width: 160px; margin-left: 12px;">
+      <el-select
+        v-if="userStore.userInfo?.role !== 'housekeeper'"
+        v-model="filterCleaner"
+        placeholder="保洁员筛选"
+        clearable
+        style="width: 160px; margin-left: 12px;"
+      >
         <el-option v-for="c in cleaners" :key="c.id" :label="c.real_name || c.username" :value="c.id" />
       </el-select>
       <el-button style="margin-left: 12px;" @click="load">
@@ -38,7 +44,7 @@
       <el-col :span="6">
         <el-card shadow="hover" class="stat-card completed">
           <div class="stat-num">{{ stats.completed }}</div>
-          <div class="stat-label">待查房</div>
+          <div class="stat-label">已完成</div>
         </el-card>
       </el-col>
       <el-col :span="6">
@@ -198,8 +204,15 @@ const availableRooms = computed(() => {
   return rooms.value.filter(r => !usedRoomIds.includes(r.id) || r.status === 'cleaning')
 })
 
+const roleScopedList = computed(() => {
+  if (userStore.userInfo?.role === 'housekeeper') {
+    return list.value.filter(t => t.cleaner_id === userStore.userInfo.id)
+  }
+  return list.value
+})
+
 const filteredList = computed(() => {
-  let res = list.value
+  let res = roleScopedList.value
   if (filterStatus.value) res = res.filter(t => t.status === filterStatus.value)
   if (filterCleaner.value) res = res.filter(t => t.cleaner_id === filterCleaner.value)
   return res
@@ -207,12 +220,12 @@ const filteredList = computed(() => {
 
 const stats = computed(() => {
   const s = { pending: 0, cleaning: 0, completed: 0, inspected: 0 }
-  list.value.forEach(t => { if (s[t.status] !== undefined) s[t.status]++ })
+  roleScopedList.value.forEach(t => { if (s[t.status] !== undefined) s[t.status]++ })
   return s
 })
 
 function statusText(s) {
-  const map = { pending: '待打扫', cleaning: '打扫中', completed: '待查房', inspected: '已查房' }
+  const map = { pending: '待打扫', cleaning: '打扫中', completed: '已完成', inspected: '已查房' }
   return map[s] || s
 }
 function statusType(s) {
@@ -295,7 +308,7 @@ async function doStart(row) {
 async function doComplete(row) {
   await ElMessageBox.confirm(`确认完成 ${row.room?.room_no} 房间的打扫？`, '提示', { type: 'warning' })
   await completeCleaning(row.id)
-  ElMessage.success('打扫完成，等待查房')
+  ElMessage.success('打扫已完成，等待查房')
   await load()
 }
 

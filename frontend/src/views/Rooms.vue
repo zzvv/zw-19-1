@@ -13,9 +13,25 @@
       <el-table-column prop="room_no" label="房间号" width="100" />
       <el-table-column prop="room_type.name" label="房型" width="120" />
       <el-table-column prop="floor" label="楼层" width="80" />
-      <el-table-column prop="status" label="状态" width="100">
+      <el-table-column label="房间状态" width="100">
         <template #default="{ row }">
           <el-tag :type="statusType(row.status)" size="small">{{ statusText(row.status) }}</el-tag>
+        </template>
+      </el-table-column>
+      <el-table-column label="清洁状态" width="100">
+        <template #default="{ row }">
+          <el-tag v-if="getCleaningTask(row.id)" :type="cleaningStatusType(getCleaningTask(row.id).status)" size="small">
+            {{ cleaningStatusText(getCleaningTask(row.id).status) }}
+          </el-tag>
+          <span v-else>-</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="保洁员" width="110">
+        <template #default="{ row }">
+          <span v-if="getCleaningTask(row.id)?.cleaner">
+            {{ getCleaningTask(row.id).cleaner.real_name || getCleaningTask(row.id).cleaner.username }}
+          </span>
+          <span v-else>-</span>
         </template>
       </el-table-column>
       <el-table-column prop="remark" label="备注" />
@@ -51,11 +67,13 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { listRooms, createRoom, updateRoom, deleteRoom } from '../api/room.js'
 import { listRoomTypes } from '../api/roomType.js'
+import { listCleaningTasks } from '../api/cleaning.js'
 import { useUserStore } from '../stores/user.js'
 
 const userStore = useUserStore()
 const list = ref([])
 const roomTypes = ref([])
+const cleaningTasks = ref([])
 const filterStatus = ref('')
 const dialogVisible = ref(false)
 const form = ref({})
@@ -73,10 +91,24 @@ function statusType(s) {
   const map = { available: 'success', occupied: 'warning', cleaning: 'primary', maintenance: 'danger' }
   return map[s] || 'info'
 }
+function cleaningStatusText(s) {
+  const map = { pending: '待打扫', cleaning: '打扫中', completed: '已完成', inspected: '已查房' }
+  return map[s] || s
+}
+function cleaningStatusType(s) {
+  const map = { pending: 'info', cleaning: 'warning', completed: 'primary', inspected: 'success' }
+  return map[s] || 'info'
+}
+function getCleaningTask(roomId) {
+  return cleaningTasks.value.find(t =>
+    t.room_id === roomId && ['pending', 'cleaning', 'completed'].includes(t.status)
+  )
+}
 
 async function load() {
   list.value = await listRooms()
   roomTypes.value = await listRoomTypes()
+  cleaningTasks.value = await listCleaningTasks()
 }
 
 function openDialog(row = null) {

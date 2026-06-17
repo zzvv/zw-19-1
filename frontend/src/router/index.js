@@ -32,6 +32,12 @@ router.beforeEach((to) => {
   if (!to.meta.public && !store.isLoggedIn) {
     return '/login'
   }
+  if (store.userInfo?.role === 'housekeeper') {
+    const allowed = ['/dashboard', '/cleaning']
+    if (!allowed.includes(to.path)) {
+      return '/cleaning'
+    }
+  }
 })
 
 export default router

@@ -68,11 +68,13 @@ import { listCheckIns, createCheckIn, checkout } from '../api/checkIn.js'
 import { listGuests } from '../api/guest.js'
 import { listRooms } from '../api/room.js'
 import { listReservations } from '../api/reservation.js'
+import { listCleaningTasks } from '../api/cleaning.js'
 
 const list = ref([])
 const guests = ref([])
 const availableRooms = ref([])
 const reservations = ref([])
+const cleaningTasks = ref([])
 const filterStatus = ref('')
 const dialogVisible = ref(false)
 const form = ref({})
@@ -95,7 +97,11 @@ async function load() {
   list.value = await listCheckIns()
   guests.value = await listGuests()
   const rooms = await listRooms()
-  availableRooms.value = rooms.filter(r => r.status === 'available')
+  cleaningTasks.value = await listCleaningTasks()
+  const blockedRoomIds = cleaningTasks.value
+    .filter(t => ['pending', 'cleaning', 'completed'].includes(t.status))
+    .map(t => t.room_id)
+  availableRooms.value = rooms.filter(r => r.status === 'available' && !blockedRoomIds.includes(r.id))
   reservations.value = await listReservations()
 }
 

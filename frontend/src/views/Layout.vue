@@ -7,15 +7,17 @@
       </div>
       <el-menu :default-active="route.path" router class="menu" background-color="#1a1a2e" text-color="#b0b0c0" active-text-color="#409eff">
         <el-menu-item index="/dashboard"><el-icon><Odometer /></el-icon><span>数据看板</span></el-menu-item>
-        <el-menu-item index="/room-types"><el-icon><OfficeBuilding /></el-icon><span>房型管理</span></el-menu-item>
-        <el-menu-item index="/rooms"><el-icon><House /></el-icon><span>房间管理</span></el-menu-item>
         <el-menu-item index="/cleaning"><el-icon><Brush /></el-icon><span>保洁看板</span></el-menu-item>
-        <el-menu-item index="/guests"><el-icon><User /></el-icon><span>客户管理</span></el-menu-item>
-        <el-menu-item index="/reservations"><el-icon><Calendar /></el-icon><span>预订管理</span></el-menu-item>
-        <el-menu-item index="/check-ins"><el-icon><Key /></el-icon><span>入住管理</span></el-menu-item>
-        <el-menu-item index="/charges"><el-icon><Goods /></el-icon><span>消费记录</span></el-menu-item>
-        <el-menu-item index="/payments"><el-icon><Money /></el-icon><span>支付记录</span></el-menu-item>
-        <el-menu-item index="/users" v-if="userStore.isAdmin"><el-icon><UserFilled /></el-icon><span>用户管理</span></el-menu-item>
+        <template v-if="userStore.userInfo?.role !== 'housekeeper'">
+          <el-menu-item index="/room-types"><el-icon><OfficeBuilding /></el-icon><span>房型管理</span></el-menu-item>
+          <el-menu-item index="/rooms"><el-icon><House /></el-icon><span>房间管理</span></el-menu-item>
+          <el-menu-item index="/guests"><el-icon><User /></el-icon><span>客户管理</span></el-menu-item>
+          <el-menu-item index="/reservations"><el-icon><Calendar /></el-icon><span>预订管理</span></el-menu-item>
+          <el-menu-item index="/check-ins"><el-icon><Key /></el-icon><span>入住管理</span></el-menu-item>
+          <el-menu-item index="/charges"><el-icon><Goods /></el-icon><span>消费记录</span></el-menu-item>
+          <el-menu-item index="/payments"><el-icon><Money /></el-icon><span>支付记录</span></el-menu-item>
+          <el-menu-item index="/users" v-if="userStore.isAdmin"><el-icon><UserFilled /></el-icon><span>用户管理</span></el-menu-item>
+        </template>
       </el-menu>
     </el-aside>
     <el-container>
