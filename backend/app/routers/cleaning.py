@@ -184,7 +184,10 @@ def delete_cleaning_task(
             CleaningTask.status.in_(['pending', 'cleaning', 'completed'])
         ).first()
         if not other_active and task.room and task.room.status == 'cleaning':
-            task.room.status = 'available'
+            raise HTTPException(
+                status_code=400,
+                detail="该房间无其他活动清洁任务，删除后房间将无法正常流转。请先完成查房（通过/不通过）或指派新的清洁任务后再删除"
+            )
     db.delete(task)
     db.commit()
     return {"message": "任务已删除"}
